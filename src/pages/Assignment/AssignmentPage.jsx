@@ -210,7 +210,7 @@ function AssignmentPage() {
     
                 }
     
-            }
+            },
     
         });
     
@@ -226,6 +226,9 @@ function AssignmentPage() {
     
             });
     
+            // Refresh assignment terbaru
+            await fetchAssignments();
+    
             await Swal.fire({
     
                 icon: "success",
@@ -234,15 +237,11 @@ function AssignmentPage() {
     
                 text: "Your assignment has been submitted successfully.",
     
-                confirmButtonColor: "#4F46E5",
-    
                 timer: 1800,
     
                 showConfirmButton: false,
     
             });
-    
-            fetchAssignments();
     
         }
     
@@ -250,7 +249,7 @@ function AssignmentPage() {
     
             console.error(error);
     
-            await Swal.fire({
+            Swal.fire({
     
                 icon: "error",
     
@@ -260,8 +259,6 @@ function AssignmentPage() {
                     error.response?.data?.message ??
                     "Something went wrong.",
     
-                confirmButtonColor: "#EF4444",
-    
             });
     
         }
@@ -269,24 +266,25 @@ function AssignmentPage() {
     }
 
     const pending = assignments.filter(
+
         assignment =>
             assignment.status?.toLowerCase() === "pending"
+    
     ).length;
     
     const completed = assignments.filter(
+    
         assignment =>
             assignment.status?.toLowerCase() === "completed"
+    
     ).length;
     
     const dueToday = assignments.filter((assignment) => {
     
         if (!assignment.due_date) return false;
     
-        const today = new Date()
-            .toISOString()
-            .slice(0, 10);
-    
-        return assignment.due_date.slice(0, 10) === today;
+        return assignment.due_date.slice(0,10) ===
+            new Date().toISOString().slice(0,10);
     
     }).length;
     

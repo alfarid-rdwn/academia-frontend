@@ -10,6 +10,9 @@ import {
 
 import { useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
+import { useRef } from "react";
+
+import api from "../../services/api";
 import { getCurrentUser } from "../../services/userService";
 
 function Navbar({ showSearch = true }) {
@@ -18,27 +21,139 @@ function Navbar({ showSearch = true }) {
 
     const [user, setUser] = useState(null);
 
-useEffect(() => {
+    const [notifications, setNotifications] = useState([]);
 
-    fetchUser();
+    const [showNotification, setShowNotification] = useState(false);
 
-}, []);
+    const notificationRef = useRef(null);
 
-const fetchUser = async () => {
+    useEffect(() => {
 
-    try {
+        fetchUser();
 
-        const data = await getCurrentUser();
+        fetchNotifications();
 
-        setUser(data);
+        const interval = setInterval(() => {
 
-    } catch (error) {
+            fetchNotifications();
+    
+        }, 10000);
+    
+        return () => clearInterval(interval);
 
-        console.error(error);
+    }, []);
+
+    useEffect(() => {
+
+        function handleClickOutside(event) {
+    
+            if (
+    
+                notificationRef.current &&
+    
+                !notificationRef.current.contains(event.target)
+    
+            ) {
+    
+                setShowNotification(false);
+    
+            }
+    
+        }
+    
+        document.addEventListener("mousedown", handleClickOutside);
+    
+        return () =>
+    
+            document.removeEventListener(
+    
+                "mousedown",
+    
+                handleClickOutside
+    
+            );
+    
+    }, []);
+
+    async function fetchUser() {
+
+        try {
+
+            const data = await getCurrentUser();
+
+            setUser(data);
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+        }
 
     }
 
-};
+    async function fetchNotifications() {
+
+        try {
+    
+            const response = await api.get("/notifications");
+    
+            setNotifications(
+                Array.isArray(response.data?.notifications_for_this_user)
+                    ? response.data.notifications_for_this_user
+                    : []
+            );
+    
+        } catch (error) {
+    
+            console.error("Failed to fetch notifications:", error);
+    
+            setNotifications([]);
+    
+        }
+    
+    }
+
+    async function markAsRead(id) {
+
+        try {
+
+            await api.patch(`/notifications/${id}/read`);
+
+            fetchNotifications();
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+        }
+
+    }
+
+    async function markAllRead() {
+
+        try {
+
+            await api.patch("/notifications/read-all");
+
+            fetchNotifications();
+
+        }
+
+        catch (error) {
+
+            console.error(error);
+
+        }
+
+    }
+
+    const unreadCount = (notifications || []).filter(
+    notification => !notification.is_read
+).length;
 
     const pages = {
 
@@ -186,11 +301,6 @@ const fetchUser = async () => {
                                 shadow-sm
                                 border
                                 border-slate-200
-                                transition-all
-                                duration-300
-                                focus-within:ring-4
-                                focus-within:ring-indigo-100
-                                focus-within:border-indigo-500
                             "
                         >
 
@@ -206,8 +316,6 @@ const fetchUser = async () => {
                                     flex-1
                                     bg-transparent
                                     outline-none
-                                    text-slate-700
-                                    placeholder:text-slate-400
                                 "
                             />
 
@@ -217,39 +325,217 @@ const fetchUser = async () => {
 
                     {/* Notification */}
 
-                    <button
-                        className="
-                            relative
-                            w-12
-                            h-12
-                            rounded-xl
-                            bg-white
-                            border
-                            border-slate-200
-                            shadow-sm
-                            hover:shadow-md
-                            transition-all
-                            flex
-                            items-center
-                            justify-center
-                        "
-                    >
+                    <div
+    ref={notificationRef}
+    className="relative"
+>
 
-                        <Bell size={20} />
+                        <button
 
-                        <span
+                            onClick={() => {
+                                fetchNotifications();
+                                setShowNotification(!showNotification);
+                            }}
+
                             className="
-                                absolute
-                                top-2
-                                right-2
-                                w-2.5
-                                h-2.5
-                                rounded-full
-                                bg-red-500
+                                relative
+                                w-12
+                                h-12
+                                rounded-xl
+                                bg-white
+                                border
+                                border-slate-200
+                                shadow-sm
+                                hover:shadow-md
+                                transition
+                                flex
+                                items-center
+                                justify-center
                             "
-                        />
 
-                    </button>
+                        >
+
+                            <Bell size={20}/>
+
+                            {
+
+                                unreadCount > 0 && (
+
+                                    <span
+                                        className="
+                                            absolute
+                                            -top-1
+                                            -right-1
+                                            min-w-[20px]
+                                            h-5
+                                            rounded-full
+                                            bg-red-500
+                                            text-white
+                                            text-xs
+                                            flex
+                                            items-center
+                                            justify-center
+                                            px-1
+                                        "
+                                    >
+
+                                        {unreadCount}
+
+                                    </span>
+
+                                )
+
+                            }
+
+                        </button>
+
+                        {
+
+                            showNotification && (
+
+                                <div
+                                    className="
+                                        absolute
+                                        right-0
+                                        mt-3
+                                        w-96
+                                        bg-white
+                                        rounded-2xl
+                                        shadow-2xl
+                                        border
+                                        border-slate-200
+                                        overflow-hidden
+                                        z-50
+                                    "
+                                >
+
+                                    <div
+                                        className="
+                                            flex
+                                            justify-between
+                                            items-center
+                                            px-5
+                                            py-4
+                                            border-b
+                                        "
+                                    >
+
+                                        <h3 className="font-bold">
+
+                                            Notifications
+
+                                        </h3>
+
+                                        {
+
+                                            notifications.length > 0 && (
+
+                                                <button
+
+                                                    onClick={markAllRead}
+
+                                                    className="
+                                                        text-indigo-600
+                                                        text-sm
+                                                        hover:underline
+                                                    "
+                                                >
+
+                                                    Mark all read
+
+                                                </button>
+
+                                            )
+
+                                        }
+
+                                    </div>
+
+                                    <div
+                                        className="
+                                            max-h-96
+                                            overflow-y-auto
+                                        "
+                                    >
+
+                                        {
+
+                                            notifications.length === 0
+
+                                            ? (
+
+                                                <div className="p-8 text-center text-slate-500">
+
+                                                    No notifications
+
+                                                </div>
+
+                                            )
+
+                                            : (
+
+                                                notifications.map(notification => (
+
+                                                    <div
+
+                                                        key={notification.id}
+
+                                                        onClick={() =>
+
+                                                            !notification.is_read &&
+
+                                                            markAsRead(notification.id)
+
+                                                        }
+
+                                                        className={`
+                                                            p-5
+                                                            border-b
+                                                            cursor-pointer
+                                                            hover:bg-slate-50
+                                                            transition
+                                                            ${!notification.is_read
+                                                                ? "bg-indigo-50"
+                                                                : ""
+                                                            }
+                                                        `}
+                                                    >
+
+                                                        <h4 className="font-semibold text-slate-800">
+
+                                                            {notification.title}
+
+                                                        </h4>
+
+                                                        <p className="text-sm text-slate-500 mt-1">
+
+                                                            {notification.message}
+
+                                                        </p>
+
+                                                        <p className="text-xs text-slate-400 mt-2">
+
+                                                            {new Date(notification.created_at).toLocaleString()}
+
+                                                        </p>
+
+                                                    </div>
+
+                                                ))
+
+                                            )
+
+                                        }
+
+                                    </div>
+
+                                </div>
+
+                            )
+
+                        }
+
+                    </div>
 
                     {/* Dark Mode */}
 
@@ -262,15 +548,13 @@ const fetchUser = async () => {
                             border
                             border-slate-200
                             shadow-sm
-                            hover:shadow-md
-                            transition-all
                             flex
                             items-center
                             justify-center
                         "
                     >
 
-                        <Moon size={20} />
+                        <Moon size={20}/>
 
                     </button>
 
@@ -286,24 +570,13 @@ const fetchUser = async () => {
 
                         <div className="text-right">
 
-                            <h3
-                                className="
-                                    font-semibold
-                                    text-slate-800
-                                "
-                            >
+                            <h3 className="font-semibold text-slate-800">
 
                                 {user?.name || "Student"}
 
                             </h3>
 
-                            <p
-                                className="
-                                    text-sm
-                                    text-slate-500
-                                    capitalize
-                                "
-                            >
+                            <p className="text-sm text-slate-500 capitalize">
 
                                 {user?.role || "Student"}
 
@@ -312,22 +585,26 @@ const fetchUser = async () => {
                         </div>
 
                         <img
+
                             src={
                                 user?.avatar ||
+
                                 `https://ui-avatars.com/api/?name=${encodeURIComponent(
                                     user?.name || "Student"
                                 )}&background=4f46e5&color=fff`
                             }
-                            alt="Avatar"
+
+                            alt="avatar"
+
                             className="
                                 w-14
                                 h-14
                                 rounded-full
-                                object-cover
                                 ring-4
                                 ring-white
                                 shadow-md
                             "
+
                         />
 
                     </div>

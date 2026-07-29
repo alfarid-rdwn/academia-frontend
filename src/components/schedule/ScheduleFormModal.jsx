@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import {
     X,
+    BookOpen,
     CalendarDays,
     Clock3,
     DoorOpen,
-    BookOpen,
-    Save,
 } from "lucide-react";
+import toast from "react-hot-toast";
 
 import api from "../../services/api";
 
@@ -21,6 +21,7 @@ function ScheduleFormModal({
     const isEdit = Boolean(schedule);
 
     const [loading, setLoading] = useState(false);
+
     const [errors, setErrors] = useState({});
 
     const [form, setForm] = useState({
@@ -32,14 +33,14 @@ function ScheduleFormModal({
     });
 
     useEffect(() => {
-        if (!open) return;
-
         if (schedule) {
             setForm({
                 course_id: schedule.course_id ?? "",
                 day: schedule.day ?? "Monday",
-                start_time: schedule.start_time?.slice(0, 5) ?? "",
-                end_time: schedule.end_time?.slice(0, 5) ?? "",
+                start_time:
+                    schedule.start_time?.substring(0, 5) ?? "",
+                end_time:
+                    schedule.end_time?.substring(0, 5) ?? "",
                 room: schedule.room ?? "",
             });
         } else {
@@ -65,34 +66,35 @@ function ScheduleFormModal({
     }
 
     function validate() {
-        const err = {};
+        const newErrors = {};
 
         if (!form.course_id)
-            err.course_id = "Course is required.";
+            newErrors.course_id = "Course is required.";
 
         if (!form.day)
-            err.day = "Day is required.";
+            newErrors.day = "Day is required.";
 
         if (!form.start_time)
-            err.start_time = "Start time is required.";
+            newErrors.start_time = "Start time is required.";
 
         if (!form.end_time)
-            err.end_time = "End time is required.";
+            newErrors.end_time = "End time is required.";
 
         if (
             form.start_time &&
             form.end_time &&
             form.end_time <= form.start_time
         ) {
-            err.end_time = "End time must be after start time.";
+            newErrors.end_time =
+                "End time must be after start time.";
         }
 
         if (!form.room.trim())
-            err.room = "Room is required.";
+            newErrors.room = "Room is required.";
 
-        setErrors(err);
+        setErrors(newErrors);
 
-        return Object.keys(err).length === 0;
+        return Object.keys(newErrors).length === 0;
     }
 
     async function handleSubmit(e) {
@@ -115,11 +117,21 @@ function ScheduleFormModal({
                 );
             }
 
+            toast.success(
+                isEdit
+                    ? "Schedule updated successfully."
+                    : "Schedule created successfully."
+            );
+
             onSuccess?.();
             onClose?.();
         } catch (error) {
             console.error(error);
-            alert("Failed to save schedule.");
+
+            toast.error(
+                error.response?.data?.message ??
+                    "Failed to save schedule."
+            );
         } finally {
             setLoading(false);
         }
@@ -130,50 +142,48 @@ function ScheduleFormModal({
     return (
         <AnimatePresence>
             <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
                 className="
                     fixed
                     inset-0
-                    z-[999]
+                    z-50
+                    bg-black/40
+                    backdrop-blur-sm
                     flex
                     items-center
                     justify-center
-                    bg-black/40
-                    backdrop-blur-sm
                     p-6
                 "
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
             >
-                <motion.div
+                <motion.form
+                    onSubmit={handleSubmit}
                     initial={{
+                        scale: 0.95,
                         opacity: 0,
-                        scale: 0.92,
-                        y: 30,
+                        y: 20,
                     }}
                     animate={{
-                        opacity: 1,
                         scale: 1,
+                        opacity: 1,
                         y: 0,
                     }}
                     exit={{
+                        scale: 0.95,
                         opacity: 0,
-                        scale: 0.92,
-                        y: 30,
+                        y: 20,
                     }}
                     transition={{
-                        type: "spring",
-                        stiffness: 180,
-                        damping: 20,
+                        duration: 0.25,
                     }}
                     className="
                         w-full
-                        max-w-3xl
-                        max-h-[90vh]
-                        overflow-y-auto
-                        rounded-[32px]
+                        max-w-2xl
+                        rounded-3xl
                         bg-white
                         shadow-2xl
+                        overflow-hidden
                     "
                 >
                     {/* Header */}
@@ -181,72 +191,38 @@ function ScheduleFormModal({
                     <div
                         className="
                             flex
-                            items-center
                             justify-between
+                            items-center
                             px-8
                             py-6
                             border-b
-                            border-slate-200
-                            bg-slate-50
                         "
                     >
-                        <div
-                            className="
-                                flex
-                                items-center
-                                gap-4
-                            "
-                        >
-                            <div
-                                className="
-                                    w-14
-                                    h-14
-                                    rounded-2xl
-                                    bg-indigo-100
-                                    text-indigo-600
-                                    flex
-                                    items-center
-                                    justify-center
-                                "
-                            >
-                                <CalendarDays size={26} />
-                            </div>
+                        <div>
+                            <h2 className="text-2xl font-bold text-slate-800">
+                                {isEdit
+                                    ? "Edit Schedule"
+                                    : "Add Schedule"}
+                            </h2>
 
-                            <div>
-                                <h2
-                                    className="
-                                        text-2xl
-                                        font-bold
-                                        text-slate-800
-                                    "
-                                >
-                                    {isEdit
-                                        ? "Edit Schedule"
-                                        : "New Schedule"}
-                                </h2>
-
-                                <p
-                                    className="
-                                        text-slate-500
-                                        mt-1
-                                    "
-                                >
-                                    Fill in the class schedule information.
-                                </p>
-                            </div>
+                            <p className="mt-1 text-slate-500">
+                                {isEdit
+                                    ? "Update class schedule."
+                                    : "Create new class schedule."}
+                            </p>
                         </div>
 
                         <button
+                            type="button"
                             onClick={onClose}
                             className="
-                                w-11
-                                h-11
-                                rounded-2xl
+                                w-10
+                                h-10
+                                rounded-xl
+                                hover:bg-slate-100
                                 flex
                                 items-center
                                 justify-center
-                                hover:bg-slate-200
-                                transition
                             "
                         >
                             <X size={20} />
@@ -255,290 +231,301 @@ function ScheduleFormModal({
 
                     {/* Body */}
 
-                    <form
-                        onSubmit={handleSubmit}
-                        className="
-                            p-8
-                            space-y-6
-                        "
-                    >
-                                                {/* Course */}
+                    <div className="p-8 space-y-6">
 
-                                                <div>
-                            <label className="block mb-2 font-semibold text-slate-700">
-                                Course
-                            </label>
+                                        {/* Course */}
 
-                            <div className="relative">
-                                <BookOpen
-                                    size={18}
-                                    className="
-                                        absolute
-                                        left-4
-                                        top-1/2
-                                        -translate-y-1/2
-                                        text-slate-400
-                                    "
-                                />
+                                        <div>
 
-                                <select
-                                    name="course_id"
-                                    value={form.course_id}
-                                    onChange={handleChange}
-                                    className="
-                                        w-full
-                                        rounded-2xl
-                                        border
-                                        border-slate-200
-                                        bg-slate-50
-                                        pl-12
-                                        pr-5
-                                        py-3.5
-                                        outline-none
-                                        transition
-                                        focus:border-indigo-500
-                                        focus:ring-4
-                                        focus:ring-indigo-100
-                                    "
-                                >
-                                    <option value="">
-                                        Select Course
-                                    </option>
+<label className="block mb-2 font-semibold text-slate-700">
 
-                                    {courses.map((course) => (
-                                        <option
-                                            key={course.id}
-                                            value={course.id}
-                                        >
-                                            {course.course_code} — {course.course_name}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+    <div className="flex items-center gap-2">
 
-                            {errors.course_id && (
-                                <p className="mt-2 text-sm text-red-500">
-                                    {errors.course_id}
-                                </p>
-                            )}
-                        </div>
+        <BookOpen size={18} />
 
-                        {/* Day */}
+        Course
 
-                        <div>
-                            <label className="block mb-2 font-semibold text-slate-700">
-                                Day
-                            </label>
+    </div>
 
-                            <div className="relative">
-                                <CalendarDays
-                                    size={18}
-                                    className="
-                                        absolute
-                                        left-4
-                                        top-1/2
-                                        -translate-y-1/2
-                                        text-slate-400
-                                    "
-                                />
+</label>
 
-                                <select
-                                    name="day"
-                                    value={form.day}
-                                    onChange={handleChange}
-                                    className="
-                                        w-full
-                                        rounded-2xl
-                                        border
-                                        border-slate-200
-                                        bg-slate-50
-                                        pl-12
-                                        pr-5
-                                        py-3.5
-                                        outline-none
-                                        transition
-                                        focus:border-indigo-500
-                                        focus:ring-4
-                                        focus:ring-indigo-100
-                                    "
-                                >
-                                    {[
-                                        "Monday",
-                                        "Tuesday",
-                                        "Wednesday",
-                                        "Thursday",
-                                        "Friday",
-                                        "Saturday",
-                                        "Sunday",
-                                    ].map((day) => (
-                                        <option
-                                            key={day}
-                                            value={day}
-                                        >
-                                            {day}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+<select
 
-                            {errors.day && (
-                                <p className="mt-2 text-sm text-red-500">
-                                    {errors.day}
-                                </p>
-                            )}
-                        </div>
+    name="course_id"
 
-                        {/* Time */}
+    value={form.course_id}
 
-                        <div className="grid md:grid-cols-2 gap-6">
+    onChange={handleChange}
 
-                            <div>
-                                <label className="block mb-2 font-semibold text-slate-700">
-                                    Start Time
-                                </label>
+    className="
+        w-full
+        rounded-2xl
+        border
+        border-slate-300
+        px-4
+        py-3
+        bg-white
+        focus:outline-none
+        focus:ring-2
+        focus:ring-indigo-500
+    "
 
-                                <div className="relative">
-                                    <Clock3
-                                        size={18}
-                                        className="
-                                            absolute
-                                            left-4
-                                            top-1/2
-                                            -translate-y-1/2
-                                            text-slate-400
-                                        "
-                                    />
+>
 
-                                    <input
-                                        type="time"
-                                        name="start_time"
-                                        value={form.start_time}
-                                        onChange={handleChange}
-                                        className="
-                                            w-full
-                                            rounded-2xl
-                                            border
-                                            border-slate-200
-                                            bg-slate-50
-                                            pl-12
-                                            pr-5
-                                            py-3.5
-                                            outline-none
-                                            transition
-                                            focus:border-indigo-500
-                                            focus:ring-4
-                                            focus:ring-indigo-100
-                                        "
-                                    />
-                                </div>
+    <option value="">
+        Select Course
+    </option>
 
-                                {errors.start_time && (
-                                    <p className="mt-2 text-sm text-red-500">
-                                        {errors.start_time}
-                                    </p>
-                                )}
-                            </div>
+    {courses.map((course) => (
 
-                            <div>
-                                <label className="block mb-2 font-semibold text-slate-700">
-                                    End Time
-                                </label>
+        <option
+            key={course.id}
+            value={course.id}
+        >
+            {course.course_code} — {course.course_name}
+        </option>
 
-                                <div className="relative">
-                                    <Clock3
-                                        size={18}
-                                        className="
-                                            absolute
-                                            left-4
-                                            top-1/2
-                                            -translate-y-1/2
-                                            text-slate-400
-                                        "
-                                    />
+    ))}
 
-                                    <input
-                                        type="time"
-                                        name="end_time"
-                                        value={form.end_time}
-                                        onChange={handleChange}
-                                        className="
-                                            w-full
-                                            rounded-2xl
-                                            border
-                                            border-slate-200
-                                            bg-slate-50
-                                            pl-12
-                                            pr-5
-                                            py-3.5
-                                            outline-none
-                                            transition
-                                            focus:border-indigo-500
-                                            focus:ring-4
-                                            focus:ring-indigo-100
-                                        "
-                                    />
-                                </div>
+</select>
 
-                                {errors.end_time && (
-                                    <p className="mt-2 text-sm text-red-500">
-                                        {errors.end_time}
-                                    </p>
-                                )}
-                            </div>
+{errors.course_id && (
 
-                        </div>
+    <p className="mt-2 text-sm text-red-500">
 
-                        {/* Room */}
+        {errors.course_id}
 
-                        <div>
-                            <label className="block mb-2 font-semibold text-slate-700">
-                                Room
-                            </label>
+    </p>
 
-                            <div className="relative">
-                                <DoorOpen
-                                    size={18}
-                                    className="
-                                        absolute
-                                        left-4
-                                        top-1/2
-                                        -translate-y-1/2
-                                        text-slate-400
-                                    "
-                                />
+)}
 
-                                <input
-                                    type="text"
-                                    name="room"
-                                    value={form.room}
-                                    onChange={handleChange}
-                                    placeholder="Example: Lab A-203"
-                                    className="
-                                        w-full
-                                        rounded-2xl
-                                        border
-                                        border-slate-200
-                                        bg-slate-50
-                                        pl-12
-                                        pr-5
-                                        py-3.5
-                                        outline-none
-                                        transition
-                                        focus:border-indigo-500
-                                        focus:ring-4
-                                        focus:ring-indigo-100
-                                    "
-                                />
-                            </div>
+</div>
 
-                            {errors.room && (
-                                <p className="mt-2 text-sm text-red-500">
-                                    {errors.room}
-                                </p>
-                            )}
-                        </div>
+{/* Day */}
 
-                                            {/* Footer */}
+<div>
+
+<label className="block mb-2 font-semibold text-slate-700">
+
+    <div className="flex items-center gap-2">
+
+        <CalendarDays size={18} />
+
+        Day
+
+    </div>
+
+</label>
+
+<select
+
+    name="day"
+
+    value={form.day}
+
+    onChange={handleChange}
+
+    className="
+        w-full
+        rounded-2xl
+        border
+        border-slate-300
+        px-4
+        py-3
+        bg-white
+        focus:outline-none
+        focus:ring-2
+        focus:ring-indigo-500
+    "
+
+>
+
+    {[
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday",
+    ].map((day) => (
+
+        <option
+            key={day}
+            value={day}
+        >
+            {day}
+        </option>
+
+    ))}
+
+</select>
+
+</div>
+
+{/* Time */}
+
+<div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+<div>
+
+    <label className="block mb-2 font-semibold text-slate-700">
+
+        <div className="flex items-center gap-2">
+
+            <Clock3 size={18} />
+
+            Start Time
+
+        </div>
+
+    </label>
+
+    <input
+
+        type="time"
+
+        name="start_time"
+
+        value={form.start_time}
+
+        onChange={handleChange}
+
+        className="
+            w-full
+            rounded-2xl
+            border
+            border-slate-300
+            px-4
+            py-3
+            focus:outline-none
+            focus:ring-2
+            focus:ring-indigo-500
+        "
+
+    />
+
+    {errors.start_time && (
+
+        <p className="mt-2 text-sm text-red-500">
+
+            {errors.start_time}
+
+        </p>
+
+    )}
+
+</div>
+
+<div>
+
+    <label className="block mb-2 font-semibold text-slate-700">
+
+        <div className="flex items-center gap-2">
+
+            <Clock3 size={18} />
+
+            End Time
+
+        </div>
+
+    </label>
+
+    <input
+
+        type="time"
+
+        name="end_time"
+
+        value={form.end_time}
+
+        onChange={handleChange}
+
+        className="
+            w-full
+            rounded-2xl
+            border
+            border-slate-300
+            px-4
+            py-3
+            focus:outline-none
+            focus:ring-2
+            focus:ring-indigo-500
+        "
+
+    />
+
+    {errors.end_time && (
+
+        <p className="mt-2 text-sm text-red-500">
+
+            {errors.end_time}
+
+        </p>
+
+    )}
+
+</div>
+
+</div>
+
+{/* Room */}
+
+<div>
+
+<label className="block mb-2 font-semibold text-slate-700">
+
+    <div className="flex items-center gap-2">
+
+        <DoorOpen size={18} />
+
+        Room
+
+    </div>
+
+</label>
+
+<input
+
+    type="text"
+
+    name="room"
+
+    value={form.room}
+
+    onChange={handleChange}
+
+    placeholder="Example: Lab A203"
+
+    className="
+        w-full
+        rounded-2xl
+        border
+        border-slate-300
+        px-4
+        py-3
+        focus:outline-none
+        focus:ring-2
+        focus:ring-indigo-500
+    "
+
+/>
+
+{errors.room && (
+
+    <p className="mt-2 text-sm text-red-500">
+
+        {errors.room}
+
+    </p>
+
+)}
+
+</div>
+
+</div>
+
+                    {/* Footer */}
 
                     <div
                         className="
@@ -548,10 +535,10 @@ function ScheduleFormModal({
                             px-8
                             py-6
                             border-t
-                            border-slate-200
                             bg-slate-50
                         "
                     >
+
                         <button
                             type="button"
                             onClick={onClose}
@@ -570,47 +557,46 @@ function ScheduleFormModal({
                                 disabled:opacity-50
                             "
                         >
+
                             Cancel
+
                         </button>
 
                         <button
                             type="submit"
                             disabled={loading}
                             className="
-                                flex
-                                items-center
-                                gap-2
                                 px-8
                                 py-3
                                 rounded-2xl
-                                bg-gradient-to-r
-                                from-indigo-600
-                                to-violet-600
+                                bg-indigo-600
+                                hover:bg-indigo-700
                                 text-white
                                 font-semibold
-                                shadow-lg
-                                hover:shadow-xl
-                                hover:scale-[1.02]
-                                transition-all
+                                transition
                                 disabled:opacity-50
-                                disabled:hover:scale-100
-                                min-w-[190px]
+                                disabled:cursor-not-allowed
+                                min-w-[180px]
                             "
                         >
-                            <Save size={18} />
 
                             {loading
                                 ? "Saving..."
                                 : isEdit
                                     ? "Update Schedule"
                                     : "Create Schedule"}
+
                         </button>
+
                     </div>
-                </form>
+
+                </motion.form>
+
             </motion.div>
-        </motion.div>
-    </AnimatePresence>
-);
+
+        </AnimatePresence>
+
+    );
 
 }
 

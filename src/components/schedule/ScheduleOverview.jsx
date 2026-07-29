@@ -2,21 +2,14 @@ import {
     BookOpen,
     CalendarCheck,
     Clock3,
-    Target,
 } from "lucide-react";
 
 import { motion } from "framer-motion";
 
 function ScheduleOverview({
-
     totalClasses,
-
     todayClasses,
-
     weeklyHours,
-
-    attendance,
-
 }) {
 
     const cards = [
@@ -45,14 +38,6 @@ function ScheduleOverview({
             bg: "bg-orange-50",
         },
 
-        {
-            title: "Attendance",
-            value: `${attendance}%`,
-            icon: Target,
-            color: "from-emerald-500 to-green-600",
-            bg: "bg-emerald-50",
-        },
-
     ];
 
     return (
@@ -62,127 +47,117 @@ function ScheduleOverview({
                 grid
                 grid-cols-1
                 md:grid-cols-2
-                xl:grid-cols-4
+                xl:grid-cols-3
                 gap-6
                 mt-8
             "
         >
 
-            {
+            {cards.map((card, index) => {
 
-                cards.map((card, index) => {
+                const Icon = card.icon;
 
-                    const Icon = card.icon;
+                return (
 
-                    return (
+                    <motion.div
+                        key={card.title}
 
-                        <motion.div
+                        initial={{
+                            opacity: 0,
+                            y: 20,
+                        }}
 
-                            key={card.title}
+                        animate={{
+                            opacity: 1,
+                            y: 0,
+                        }}
 
-                            initial={{
-                                opacity: 0,
-                                y: 20,
-                            }}
+                        transition={{
+                            delay: index * 0.08,
+                        }}
 
-                            animate={{
-                                opacity: 1,
-                                y: 0,
-                            }}
+                        whileHover={{
+                            y: -8,
+                            scale: 1.02,
+                        }}
 
-                            transition={{
-                                delay: index * .08,
-                            }}
+                        className="
+                            bg-white
+                            rounded-3xl
+                            shadow-md
+                            hover:shadow-xl
+                            border
+                            border-slate-100
+                            p-6
+                            transition-all
+                        "
+                    >
 
-                            whileHover={{
-                                y: -8,
-                                scale: 1.02,
-                            }}
+                        <div className="flex justify-between">
 
-                            className="
-                                bg-white
-                                rounded-3xl
-                                shadow-md
-                                hover:shadow-xl
-                                border
-                                border-slate-100
-                                p-6
-                                transition-all
-                            "
+                            <div>
 
-                        >
+                                <p
+                                    className="
+                                        text-sm
+                                        text-slate-500
+                                    "
+                                >
+                                    {card.title}
+                                </p>
 
-                            <div className="flex justify-between">
+                                <h2
+                                    className="
+                                        mt-3
+                                        text-4xl
+                                        font-bold
+                                        text-slate-800
+                                    "
+                                >
+                                    {card.value}
+                                </h2>
 
-                                <div>
+                            </div>
 
-                                    <p
-                                        className="
-                                            text-sm
-                                            text-slate-500
-                                        "
-                                    >
-
-                                        {card.title}
-
-                                    </p>
-
-                                    <h2
-                                        className="
-                                            mt-3
-                                            text-4xl
-                                            font-bold
-                                            text-slate-800
-                                        "
-                                    >
-
-                                        {card.value}
-
-                                    </h2>
-
-                                </div>
+                            <div
+                                className={`
+                                    w-16
+                                    h-16
+                                    rounded-2xl
+                                    ${card.bg}
+                                    flex
+                                    items-center
+                                    justify-center
+                                `}
+                            >
 
                                 <div
                                     className={`
-                                        w-16
-                                        h-16
-                                        rounded-2xl
-                                        ${card.bg}
+                                        w-12
+                                        h-12
+                                        rounded-xl
+                                        bg-gradient-to-r
+                                        ${card.color}
                                         flex
                                         items-center
                                         justify-center
+                                        text-white
                                     `}
                                 >
 
-                                    <div
-                                        className={`
-                                            w-12
-                                            h-12
-                                            rounded-xl
-                                            bg-gradient-to-r
-                                            ${card.color}
-                                            flex
-                                            items-center
-                                            justify-center
-                                            text-white
-                                        `}
-                                    >
-
-                                        <Icon size={24}/>
-
-                                    </div>
+                                    <Icon size={24} />
 
                                 </div>
 
                             </div>
 
-                        </motion.div>
+                        </div>
 
-                    );
+                    </motion.div>
 
-                })
+                );
 
-            }
+            })}
 
         </div>
 

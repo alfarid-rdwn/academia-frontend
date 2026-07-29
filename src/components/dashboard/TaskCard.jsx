@@ -1,5 +1,4 @@
 import {
-    BookOpen,
     ClipboardList,
     CalendarDays,
     TrendingUp,
@@ -8,123 +7,76 @@ import {
 import AnimatedCard from "../common/AnimatedCard";
 
 function TaskCard({
-
     totalAssignments = 0,
-
-    totalCourses = 0,
-
     totalSchedules = 0,
-
 }) {
 
     const cards = [
-
         {
-
-            title: "Courses",
-
-            subtitle: "Active this semester",
-
-            value: totalCourses,
-
-            color: "bg-indigo-500",
-
-            bg: "bg-indigo-100",
-
-            text: "text-indigo-600",
-
-            icon: <BookOpen size={24} />
-
-        },
-
-        {
-
             title: "Assignments",
-
-            subtitle: "Need your attention",
-
+            subtitle: "Your coursework",
             value: totalAssignments,
-
             color: "bg-orange-500",
-
             bg: "bg-orange-100",
-
             text: "text-orange-600",
-
-            icon: <ClipboardList size={24} />
-
+            icon: <ClipboardList size={23} />,
         },
 
         {
-
             title: "Schedules",
-
-            subtitle: "Planned this semester",
-
+            subtitle: "Classes this semester",
             value: totalSchedules,
-
             color: "bg-green-500",
-
             bg: "bg-green-100",
-
             text: "text-green-600",
-
-            icon: <CalendarDays size={24} />
-
-        }
-
+            icon: <CalendarDays size={23} />,
+        },
     ];
 
-    const total =
+    const totalActivity =
+        totalAssignments + totalSchedules;
 
-        totalCourses +
-
-        totalAssignments +
-
-        totalSchedules;
-
-    const overall = Math.min(total, 100);
+    const overall =
+        totalActivity > 0
+            ? Math.min(totalActivity * 5, 100)
+            : 0;
 
     return (
-
         <AnimatedCard
             delay={0.15}
-            className="p-7"
+            className="p-7 h-full"
         >
 
             {/* Header */}
 
-            <div className="flex justify-between items-center">
+            <div className="flex justify-between items-start">
 
                 <div>
 
-                    <h2 className="text-2xl font-bold">
-
+                    <h2 className="text-2xl font-bold text-slate-900">
                         Academic Overview
-
                     </h2>
 
                     <p className="text-gray-500 mt-1">
-
                         Your academic activity at a glance.
-
                     </p>
 
                 </div>
 
                 <div
                     className="
-                        w-14
-                        h-14
+                        w-12
+                        h-12
                         rounded-2xl
                         bg-indigo-100
                         flex
-                        justify-center
                         items-center
+                        justify-center
                     "
                 >
 
                     <TrendingUp
+                        size={22}
                         className="text-indigo-600"
                     />
 
@@ -134,130 +86,115 @@ function TaskCard({
 
             {/* Statistics */}
 
-            <div className="mt-8 space-y-7">
+            <div className="mt-8 space-y-6">
 
-                {
+                {cards.map((item) => (
 
-                    cards.map((item) => (
+                    <div key={item.title}>
 
-                        <div key={item.title}>
+                        <div className="flex items-center justify-between">
 
-                            <div className="flex justify-between items-center">
-
-                                <div className="flex gap-4">
-
-                                    <div
-                                        className={`
-                                            w-12
-                                            h-12
-                                            rounded-2xl
-                                            flex
-                                            items-center
-                                            justify-center
-                                            ${item.bg}
-                                            ${item.text}
-                                        `}
-                                    >
-
-                                        {item.icon}
-
-                                    </div>
-
-                                    <div>
-
-                                        <h3 className="font-semibold">
-
-                                            {item.title}
-
-                                        </h3>
-
-                                        <p className="text-sm text-gray-500">
-
-                                            {item.subtitle}
-
-                                        </p>
-
-                                    </div>
-
-                                </div>
-
-                                <h2 className="text-3xl font-bold text-slate-800">
-
-                                    {item.value}
-
-                                </h2>
-
-                            </div>
-
-                            <div
-                                className="
-                                    mt-4
-                                    h-[6px]
-                                    rounded-full
-                                    bg-gray-100
-                                    overflow-hidden
-                                "
-                            >
+                            <div className="flex items-center gap-4">
 
                                 <div
                                     className={`
-                                        h-full
-                                        rounded-full
-                                        transition-all
-                                        duration-700
-                                        ${item.color}
+                                        w-11
+                                        h-11
+                                        rounded-xl
+                                        flex
+                                        items-center
+                                        justify-center
+                                        ${item.bg}
+                                        ${item.text}
                                     `}
-                                    style={{
-                                        width: `${Math.min(item.value * 10, 100)}%`,
-                                    }}
-                                />
+                                >
+                                    {item.icon}
+                                </div>
+
+                                <div>
+
+                                    <h3 className="font-semibold text-slate-800">
+                                        {item.title}
+                                    </h3>
+
+                                    <p className="text-sm text-gray-500">
+                                        {item.subtitle}
+                                    </p>
+
+                                </div>
 
                             </div>
 
+                            <span className="text-3xl font-bold text-slate-800">
+                                {item.value}
+                            </span>
+
                         </div>
 
-                    ))
+                        <div
+                            className="
+                                mt-3
+                                h-1.5
+                                rounded-full
+                                bg-slate-100
+                                overflow-hidden
+                            "
+                        >
 
-                }
+                            <div
+                                className={`
+                                    h-full
+                                    rounded-full
+                                    ${item.color}
+                                    transition-all
+                                    duration-700
+                                `}
+                                style={{
+                                    width: `${Math.min(
+                                        item.value * 10,
+                                        100
+                                    )}%`,
+                                }}
+                            />
+
+                        </div>
+
+                    </div>
+
+                ))}
 
             </div>
 
-            {/* Divider */}
+            {/* Overall Activity */}
 
-            <div className="border-t border-gray-100 mt-8 pt-6">
+            <div className="mt-8 pt-6 border-t border-slate-100">
 
-                <div className="flex justify-between items-center">
+                <div className="flex items-center justify-between">
 
                     <div>
 
-                        <h3 className="font-semibold">
-
+                        <h3 className="font-semibold text-slate-800">
                             Overall Activity
-
                         </h3>
 
                         <p className="text-sm text-gray-500">
-
-                            Semester progress
-
+                            Current academic workload
                         </p>
 
                     </div>
 
-                    <span className="text-2xl font-bold text-indigo-600">
-
+                    <span className="text-xl font-bold text-indigo-600">
                         {overall}%
-
                     </span>
 
                 </div>
 
                 <div
                     className="
-                        mt-4
+                        mt-3
                         h-2
                         rounded-full
-                        bg-gray-100
+                        bg-slate-100
                         overflow-hidden
                     "
                 >
@@ -268,8 +205,7 @@ function TaskCard({
                             rounded-full
                             bg-gradient-to-r
                             from-indigo-500
-                            via-violet-500
-                            to-purple-500
+                            to-violet-500
                             transition-all
                             duration-700
                         "
@@ -283,9 +219,7 @@ function TaskCard({
             </div>
 
         </AnimatedCard>
-
     );
-
 }
 
 export default TaskCard;

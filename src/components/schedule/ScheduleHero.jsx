@@ -5,6 +5,8 @@ function ScheduleHero({
 
     totalClasses,
 
+    canCreate,
+
     onAdd,
 
 }) {
@@ -169,6 +171,7 @@ function ScheduleHero({
 
                 {/* Right */}
 
+            {canCreate && (
                 <motion.button
 
                     whileHover={{
@@ -178,7 +181,7 @@ function ScheduleHero({
                     whileTap={{
                         scale: 0.95,
                     }}
-
+                    
                     onClick={onAdd}
 
                     className="
@@ -200,8 +203,9 @@ function ScheduleHero({
 
                     Add Schedule
 
-                </motion.button>
 
+                </motion.button>
+            )}
             </div>
 
         </motion.div>

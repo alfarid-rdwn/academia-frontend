@@ -33,6 +33,7 @@ function SchedulePage() {
 
     const [showFormModal, setShowFormModal] = useState(false);
     const [showDeleteModal, setShowDeleteModal] = useState(false);
+    
 
     useEffect(() => {
         fetchSchedules();
@@ -115,10 +116,8 @@ function SchedulePage() {
 
     }
 
-    const filteredSchedules = schedules.filter((schedule) =>
-        selectedDay === "All"
-            ? true
-            : schedule.day === selectedDay
+    const filteredSchedules = schedules.filter(
+        (schedule) => schedule.day === selectedDay
     );
 
     const totalClasses = schedules.length;
@@ -145,6 +144,40 @@ function SchedulePage() {
             ? weeklyHours
             : weeklyHours.toFixed(1);
 
+            const days = [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday",
+            ];
+        
+            function handlePrevious() {
+        
+                const index = days.indexOf(selectedDay);
+            
+                if (index > 0) {
+            
+                    setSelectedDay(days[index - 1]);
+            
+                }
+            
+            }
+        
+            function handleNext() {
+
+                const index = days.indexOf(selectedDay);
+            
+                if (index < days.length - 1) {
+            
+                    setSelectedDay(days[index + 1]);
+            
+                }
+            
+            }
+
     return (
 
         <MainLayout>
@@ -154,7 +187,7 @@ function SchedulePage() {
                 <motion.div {...pageMotion}>
 
                     <ScheduleHero
-
+                        totalClasses={totalClasses}
                         canCreate={
                             user?.role === "admin" ||
                             user?.role === "lecturer"
@@ -175,14 +208,15 @@ function SchedulePage() {
                         totalClasses={totalClasses}
                         todayClasses={todayClasses}
                         weeklyHours={displayWeeklyHours}
-                        attendance={96}
 
                     />
 
                     <WeekNavigation
 
                         selectedDay={selectedDay}
-                        setSelectedDay={setSelectedDay}
+                        onSelectDay={setSelectedDay}
+                        onPrevious={handlePrevious}
+                        onNext={handleNext}
 
                     />
 
@@ -273,7 +307,7 @@ function SchedulePage() {
 
                         }}
 
-                        onDelete={handleDelete}
+                        onConfirm={handleDelete}
 
                     />
 

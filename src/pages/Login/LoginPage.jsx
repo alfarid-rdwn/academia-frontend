@@ -6,7 +6,6 @@ import {
     Eye,
     EyeOff,
     ArrowRight,
-    Building2,
 } from "lucide-react";
 
 import { useState } from "react";
@@ -22,7 +21,6 @@ function LoginPage() {
     const [password, setPassword] = useState("");
 
     const [loading, setLoading] = useState(false);
-
     const [showPassword, setShowPassword] = useState(false);
 
     const handleLogin = async (e) => {
@@ -53,11 +51,8 @@ function LoginPage() {
         } catch (error) {
 
             alert(
-
                 error.response?.data?.message ??
-
                 "Login failed."
-
             );
 
         } finally {
@@ -74,16 +69,38 @@ function LoginPage() {
 
             {/* Background */}
 
-            <div className="absolute w-[500px] h-[500px] bg-indigo-200 rounded-full blur-3xl opacity-30 -left-32 top-20"/>
+            <div
+                className="
+                    absolute
+                    w-[500px]
+                    h-[500px]
+                    bg-indigo-200
+                    rounded-full
+                    blur-3xl
+                    opacity-30
+                    -left-32
+                    top-20
+                "
+            />
 
-            <div className="absolute w-[400px] h-[400px] bg-blue-200 rounded-full blur-3xl opacity-20 right-0 top-0"/>
+            <div
+                className="
+                    absolute
+                    w-[400px]
+                    h-[400px]
+                    bg-blue-200
+                    rounded-full
+                    blur-3xl
+                    opacity-20
+                    right-0
+                    top-0
+                "
+            />
 
             {/* Dark Mode */}
 
             <button
-
                 type="button"
-
                 className="
                     absolute
                     top-8
@@ -97,14 +114,22 @@ function LoginPage() {
                     items-center
                     justify-center
                 "
-
             >
 
-                <Moon size={22}/>
+                <Moon size={22} />
 
             </button>
 
-            <div className="flex flex-col items-center justify-center min-h-screen">
+            <div
+                className="
+                    flex
+                    flex-col
+                    items-center
+                    justify-center
+                    min-h-screen
+                    py-12
+                "
+            >
 
                 {/* Logo */}
 
@@ -122,62 +147,53 @@ function LoginPage() {
                 >
 
                     <GraduationCap
-
                         color="white"
-
                         size={36}
-
                     />
 
                 </div>
 
+                {/* Title */}
+
                 <h1
                     className="
-                        mt-8
-                        text-6xl
+                        mt-6
+                        text-5xl
                         font-bold
                         text-slate-900
                     "
                 >
-
                     Academia
-
                 </h1>
 
                 <p
                     className="
-                        mt-3
+                        mt-2
                         text-gray-500
-                        text-xl
+                        text-lg
                     "
                 >
-
-                    Focus on your studies,
-                    we'll handle the rest.
-
+                    Focus on your studies, we'll handle the rest.
                 </p>
 
+                {/* Login Form */}
+
                 <form
-
                     onSubmit={handleLogin}
-
                     className="
-                        mt-10
+                        mt-8
                         w-[480px]
                         bg-white
                         rounded-[30px]
                         shadow-xl
                         p-8
                     "
-
                 >
 
                     {/* Email */}
 
                     <label className="font-medium text-slate-700">
-
                         Email Address
-
                     </label>
 
                     <div
@@ -196,38 +212,24 @@ function LoginPage() {
                     >
 
                         <Mail
-
                             size={20}
-
                             className="text-gray-400"
-
                         />
 
                         <input
-
                             type="email"
-
                             value={email}
-
-                            onChange={(e)=>
-
-                                setEmail(
-                                    e.target.value
-                                )
-
+                            onChange={(e) =>
+                                setEmail(e.target.value)
                             }
-
                             placeholder="enter your email"
-
                             className="
                                 ml-3
                                 flex-1
                                 bg-transparent
                                 outline-none
                             "
-
                             required
-
                         />
 
                     </div>
@@ -237,25 +239,18 @@ function LoginPage() {
                     <div className="flex justify-between mt-6">
 
                         <label className="font-medium text-slate-700">
-
                             Password
-
                         </label>
 
                         <Link
-
                             to="/forgot-password"
-
                             className="
                                 text-sm
                                 text-indigo-600
                                 hover:underline
                             "
-
                         >
-
                             Forgot Password?
-
                         </Link>
 
                     </div>
@@ -276,246 +271,119 @@ function LoginPage() {
                     >
 
                         <Lock
-
                             size={20}
-
                             className="text-gray-400"
-
                         />
 
                         <input
-
                             type={
                                 showPassword
                                     ? "text"
                                     : "password"
                             }
-
                             value={password}
-
-                            onChange={(e)=>
-
-                                setPassword(
-                                    e.target.value
-                                )
-
+                            onChange={(e) =>
+                                setPassword(e.target.value)
                             }
-
                             placeholder="Password"
-
                             className="
                                 ml-3
                                 flex-1
                                 bg-transparent
                                 outline-none
                             "
-
                             required
-
                         />
 
                         <button
-
                             type="button"
-
-                            onClick={()=>
-
-                                setShowPassword(
-
-                                    !showPassword
-
-                                )
-
+                            onClick={() =>
+                                setShowPassword(!showPassword)
                             }
-
                             className="
                                 text-gray-400
                                 hover:text-indigo-600
                                 transition
                             "
-
                         >
 
-                            {
-
-                                showPassword
-
-                                    ?
-
-                                    <EyeOff size={20}/>
-
-                                    :
-
-                                    <Eye size={20}/>
-
+                            {showPassword
+                                ? <EyeOff size={20} />
+                                : <Eye size={20} />
                             }
 
                         </button>
 
                     </div>
 
-                                        {/* Login Button */}
+                    {/* Login Button */}
 
-                                        <button
+                    <button
+                        type="submit"
+                        disabled={loading}
+                        className="
+                            mt-8
+                            w-full
+                            h-14
+                            rounded-xl
+                            bg-gradient-to-r
+                            from-indigo-600
+                            to-violet-600
+                            text-white
+                            font-semibold
+                            flex
+                            items-center
+                            justify-center
+                            gap-2
+                            hover:shadow-xl
+                            hover:scale-[1.02]
+                            transition-all
+                            disabled:opacity-60
+                            disabled:cursor-not-allowed
+                        "
+                    >
 
-type="submit"
+                        {loading
+                            ? "Signing In..."
+                            : "Login to Portal"
+                        }
 
-disabled={loading}
+                        <ArrowRight size={20} />
 
-className="
-    mt-8
-    w-full
-    h-14
-    rounded-xl
-    bg-gradient-to-r
-    from-indigo-600
-    to-violet-600
-    text-white
-    font-semibold
-    flex
-    items-center
-    justify-center
-    gap-2
-    hover:shadow-xl
-    hover:scale-[1.02]
-    transition-all
-    disabled:opacity-60
-    disabled:cursor-not-allowed
-"
+                    </button>
 
->
+                </form>
 
-{
+                {/* Register */}
 
-    loading
+                <p
+                    className="
+                        mt-6
+                        text-slate-500
+                    "
+                >
 
-        ?
+                    New to Academia?
 
-        "Signing In..."
+                    <Link
+                        to="/register"
+                        className="
+                            ml-2
+                            font-semibold
+                            text-indigo-600
+                            hover:underline
+                        "
+                    >
+                        Create an account
+                    </Link>
 
-        :
+                </p>
 
-        "Login to Portal"
+            </div>
 
-}
+        </div>
 
-<ArrowRight size={20}/>
-
-</button>
-
-{/* Divider */}
-
-<div className="flex items-center my-8">
-
-<div className="flex-1 border-t border-slate-200"/>
-
-<span
-    className="
-        mx-4
-        text-xs
-        tracking-widest
-        text-slate-400
-        font-medium
-    "
->
-
-    OR INSTITUTIONAL ACCESS
-
-</span>
-
-<div className="flex-1 border-t border-slate-200"/>
-
-</div>
-
-{/* Social Login */}
-
-<div className="grid grid-cols-2 gap-4">
-
-<button
-
-    type="button"
-
-    className="
-        h-14
-        rounded-xl
-        border
-        border-slate-200
-        hover:bg-slate-50
-        transition
-        font-medium
-    "
-
->
-
-    Google
-
-</button>
-
-<button
-
-    type="button"
-
-    className="
-        h-14
-        rounded-xl
-        border
-        border-slate-200
-        hover:bg-slate-50
-        transition
-        flex
-        justify-center
-        items-center
-        gap-2
-        font-medium
-    "
-
->
-
-    <Building2 size={18}/>
-
-    SSO
-
-</button>
-
-</div>
-
-</form>
-
-{/* Footer */}
-
-<p
-className="
-mt-8
-text-slate-500
-"
->
-
-New to Academia?
-
-<Link
-
-to="/register"
-
-className="
-    ml-2
-    font-semibold
-    text-indigo-600
-    hover:underline
-"
-
->
-
-Create an account
-
-</Link>
-
-</p>
-
-</div>
-
-</div>
-
-);
+    );
 
 }
 

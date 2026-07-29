@@ -8,6 +8,7 @@ const days = [
     "Thursday",
     "Friday",
     "Saturday",
+    "Sunday",
 ];
 
 function WeekNavigation({
@@ -21,6 +22,8 @@ function WeekNavigation({
     onNext,
 
 }) {
+
+    console.log(typeof onSelectDay);
 
     return (
 
